@@ -32,6 +32,7 @@
     color,
     selected,
     canBeEdited,
+    priceHidden = false,
   } = defineProps<{
     title: string
     totalPriceText: string
@@ -43,7 +44,13 @@
     color: string
     selected: boolean
     canBeEdited: boolean
+    priceHidden?: boolean
   }>()
+
+  // Blurred placeholder values keep the card layout the same as for visible categories
+  const HIDDEN_COUNT_CLASS = 'blur-[3px] opacity-80 select-none'
+  const HIDDEN_TOTAL_PRICE_CLASS = 'blur-[7px] opacity-70 select-none'
+  const HIDDEN_MONTHLY_PRICE_CLASS = 'blur-[4px] opacity-70 select-none'
 
   const handleGotoEditCategory = (event: MouseEvent): void => {
     event.stopPropagation()
@@ -68,16 +75,31 @@
         <span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: color }" />
         <div class="truncate font-medium text-fg">{{ title }}</div>
       </div>
-      <div class="text-xl font-semibold tabular-nums text-fg">{{ totalPriceText }}</div>
+      <div
+        class="text-xl font-semibold tabular-nums text-fg"
+        :class="{ [HIDDEN_TOTAL_PRICE_CLASS]: priceHidden }"
+        :aria-hidden="priceHidden"
+      >
+        {{ totalPriceText }}
+      </div>
       <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-fg-muted">
-        <span>{{ count }}× {{ purchasesLabel }}</span>
+        <span>
+          <span :class="{ [HIDDEN_COUNT_CLASS]: priceHidden }" :aria-hidden="priceHidden"
+            >{{ count }}×</span
+          >
+          {{ purchasesLabel }}
+        </span>
         <span class="text-fg-subtle">•</span>
-        <span>{{ monthlyAverageText }}/{{ monthLabel }}</span>
+        <span>
+          <span :class="{ [HIDDEN_MONTHLY_PRICE_CLASS]: priceHidden }" :aria-hidden="priceHidden">{{
+            monthlyAverageText
+          }}</span>/{{ monthLabel }}
+        </span>
       </div>
     </div>
 
     <div class="size-14 shrink-0">
-      <DonutChart :percent="percent" :color="color" />
+      <DonutChart :percent="percent" :color="color" :hidden="priceHidden" />
     </div>
 
     <button

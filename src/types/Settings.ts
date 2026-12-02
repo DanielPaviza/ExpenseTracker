@@ -9,4 +9,5 @@ export type Settings = {
   startPage: StartPage
   defaultCategoryView: string | null
   defaultHiddenSpendingColumns: string[]
+  hiddenPriceCategories: string[]
 }

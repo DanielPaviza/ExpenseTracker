@@ -10,4 +10,5 @@ export const DEFAULT_SETTINGS: Settings = {
   startPage: 'dashboard',
   defaultCategoryView: null,
   defaultHiddenSpendingColumns: ['isToBePaid', 'isFree', 'createdAt'],
+  hiddenPriceCategories: [],
 }

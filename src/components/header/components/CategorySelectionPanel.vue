@@ -9,6 +9,7 @@
   import CategoryStatCard from '@/components/header/components/CategoryStatCard.vue'
   import { useCategoryStats } from '@/composables/useCategoryStats'
   import { formatCurrency } from '@/composables/useCurrencyFormat'
+  import { useSettingsStore } from '@/stores/settingsStore'
   import { useSpendingsStore } from '@/stores/spendingsStore'
 
   const emit = defineEmits<{
@@ -19,6 +20,7 @@
   const { t } = useI18n()
   const store = useSpendingsStore()
   const { categoryView } = storeToRefs(store)
+  const { settings } = storeToRefs(useSettingsStore())
 
   const { categoryStats, allCategoriesStat, isSelected } = useCategoryStats(categoryView)
 
@@ -33,7 +35,10 @@
     color: string
     selected: boolean
     canBeEdited: boolean
+    priceHidden: boolean
   }
+
+  const HIDDEN_PLACEHOLDER = { total: 12345, count: 42, monthlyAverage: 1234 } as const
 
   const purchasesLabel = computed(() => t('categoryPanel.purchases'))
   const monthLabel = computed(() => t('categoryPanel.month'))
@@ -52,22 +57,34 @@
       color: all.color,
       selected: isSelected(null),
       canBeEdited: false,
+      priceHidden: false,
     }
 
-    const categoryCards: CategoryCardVm[] = categoryStats.value.map((stat) => ({
-      key: stat.name,
-      category: stat.name,
-      title: stat.name,
-      totalPriceText: formatCurrency(stat.totalPrice),
-      count: stat.count,
-      monthlyAverageText: formatCurrency(stat.monthlyAverage),
-      percent: stat.percent,
-      color: stat.color,
-      selected: isSelected(stat.name),
-      canBeEdited: true,
-    }))
+    const categoryCards: CategoryCardVm[] = categoryStats.value.map((stat) => {
+      const priceHidden = settings.value.hiddenPriceCategories.includes(stat.name)
+      // Hidden categories get fixed placeholder values (shown blurred), so real ones never reach the DOM
+      return {
+        key: stat.name,
+        category: stat.name,
+        title: stat.name,
+        totalPriceText: formatCurrency(priceHidden ? HIDDEN_PLACEHOLDER.total : stat.totalPrice),
+        count: priceHidden ? HIDDEN_PLACEHOLDER.count : stat.count,
+        monthlyAverageText: formatCurrency(
+          priceHidden ? HIDDEN_PLACEHOLDER.monthlyAverage : stat.monthlyAverage,
+        ),
+        percent: priceHidden ? 0 : stat.percent,
+        color: stat.color,
+        selected: isSelected(stat.name),
+        canBeEdited: true,
+        priceHidden,
+      }
+    })
 
-    return [allCard, ...categoryCards]
+    // Hidden categories go last, so their position does not reveal the spending ranking
+    const visibleCards = categoryCards.filter((card) => !card.priceHidden)
+    const hiddenCards = categoryCards.filter((card) => card.priceHidden)
+
+    return [allCard, ...visibleCards, ...hiddenCards]
   })
 
   const handleSelectCategory = (category: string | null) => {
@@ -103,6 +120,7 @@
         :color="card.color"
         :selected="card.selected"
         :can-be-edited="card.canBeEdited"
+        :price-hidden="card.priceHidden"
         @click="handleSelectCategory(card.category)"
       />
     </div>

@@ -53,7 +53,7 @@
   }
 
   const handleReset = (): void => {
-    tempSettings.value = { ...DEFAULT_SETTINGS }
+    tempSettings.value = { ...DEFAULT_SETTINGS, hiddenPriceCategories: [] }
   }
 
   const isDefaultHiddenColumnsValid = computed(
@@ -132,6 +132,23 @@
             v-model:value="tempSettings.defaultCategoryView"
             :options="categories"
             :null-item-label="$t('common.allCategories')"
+          />
+        </n-form-item>
+
+        <n-form-item path="hiddenPriceCategories">
+          <template #label>
+            <div class="flex items-center gap-2">
+              <span>{{ t('settings.hiddenPriceCategories') }}</span>
+              <tooltip :text="t('settings.hiddenPriceCategoriesTooltip')" small />
+            </div>
+          </template>
+          <n-select
+            v-model:value="tempSettings.hiddenPriceCategories"
+            :options="categories.map((category) => ({ label: category, value: category }))"
+            :placeholder="t('settings.hiddenPriceCategoriesPlaceholder')"
+            filterable
+            multiple
+            clearable
           />
         </n-form-item>
 

@@ -19,5 +19,6 @@ export function createSettings(data?: Partial<Settings>): Settings {
     defaultCategoryView: data?.defaultCategoryView ?? DEFAULT_SETTINGS.defaultCategoryView,
     defaultHiddenSpendingColumns:
       data?.defaultHiddenSpendingColumns ?? DEFAULT_SETTINGS.defaultHiddenSpendingColumns,
+    hiddenPriceCategories: data?.hiddenPriceCategories ?? DEFAULT_SETTINGS.hiddenPriceCategories,
   }) as Settings
 }

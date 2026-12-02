@@ -119,6 +119,15 @@ export const useSpendingsStore = defineStore('spendings', () => {
 
     // Update settings if default category view was the deleted category
     if (settingsStore.settings.defaultCategoryView === category) setCategoryViewSettings(null)
+
+    // Remove the deleted category from categories with hidden price
+    if (settingsStore.settings.hiddenPriceCategories.includes(category))
+      settingsStore.save({
+        ...settingsStore.settings,
+        hiddenPriceCategories: settingsStore.settings.hiddenPriceCategories.filter(
+          (c) => c !== category,
+        ),
+      })
   }
 
   function renameSpendingCategory(oldCategory: string, newCategory: string): void {
@@ -134,6 +143,15 @@ export const useSpendingsStore = defineStore('spendings', () => {
     // Update settings if default category view was the renamed category
     if (settingsStore.settings.defaultCategoryView === oldCategory)
       setCategoryViewSettings(newCategory)
+
+    // Rename the category in categories with hidden price
+    if (settingsStore.settings.hiddenPriceCategories.includes(oldCategory))
+      settingsStore.save({
+        ...settingsStore.settings,
+        hiddenPriceCategories: settingsStore.settings.hiddenPriceCategories.map((c) =>
+          c === oldCategory ? newCategory : c,
+        ),
+      })
   }
 
   function removeSpendingStore(store: string, acrossAllCategories: boolean): void {
