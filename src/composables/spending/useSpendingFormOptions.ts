@@ -39,8 +39,25 @@ export function useSpendingFormOptions(formData: ComputedRef<Spending>) {
     return store.stores.map((store) => ({ label: store, value: store }))
   })
 
+  // Distinct tags of the category selected in the form, sorted by usage (all tags when no category is selected)
+  const categoryTags = computed((): string[] => {
+    const category = formData.value.category
+    const countMap = new Map<string, number>()
+    for (const s of store.allSpendings)
+      if (!category || s.category === category)
+        for (const tag of s.tags ?? []) countMap.set(tag, (countMap.get(tag) || 0) + 1)
+
+    return Array.from(countMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([tag]) => tag)
+  })
+
   const tagOptions = computed(() => {
-    const allTags: SelectOption[] = store.tags.map((tag) => ({ label: tag, value: tag }))
+    const allTags: SelectOption[] = categoryTags.value.map((tag) => ({ label: tag, value: tag }))
+    // Ensure already selected tags stay in options, even when they belong to another category
+    for (const tag of formData.value.tags ?? [])
+      if (!allTags.find((option) => option.value === tag)) allTags.push({ label: tag, value: tag })
+
     // Ensure current tableGroup is included in tags options, but not duplicated
     if (
       formData.value.tableGroup &&
