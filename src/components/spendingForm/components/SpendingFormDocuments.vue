@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { AddOutline, DocumentAttachOutline } from '@vicons/ionicons5'
+  import { AddOutline, CloudUploadOutline } from '@vicons/ionicons5'
   import { NButton, NIcon } from 'naive-ui'
 
   import { ref } from 'vue'
@@ -54,16 +54,22 @@
     class="hidden"
     @change="handleFileSelect"
   />
-  <div
-    class="drop-zone rounded-xl border-2 border-dashed border-line bg-surface-2/50 p-6"
+  <section
+    class="drop-zone card flex flex-col gap-3.5 p-5"
     :class="{ 'drop-zone-active': isDragging }"
     @dragover="handleDragOver"
     @dragleave="handleDragLeave"
     @drop="handleDrop"
   >
-    <div class="flex items-center justify-between mb-5">
-      <span class="text-base font-semibold text-fg">{{ t('form.documents') }}</span>
-      <NButton size="small" type="primary" secondary @click.stop="openFilePicker">
+    <div class="flex min-h-7 items-center justify-between gap-2">
+      <h3 class="text-[15px] font-semibold text-fg">{{ t('form.documents') }}</h3>
+      <NButton
+        size="small"
+        type="primary"
+        secondary
+        :title="t('form.addDocument')"
+        @click.stop="openFilePicker"
+      >
         <template #icon>
           <NIcon>
             <AddOutline />
@@ -72,7 +78,7 @@
       </NButton>
     </div>
 
-    <div class="flex gap-4 flex-wrap">
+    <div v-if="documents.length > 0 || documentsToUpload.length > 0" class="flex flex-wrap gap-3">
       <FormDocumentCard
         v-for="(_doc, index) in documents"
         :key="`document-${index}`"
@@ -87,15 +93,22 @@
         :document-path="documentsToUpload[index].path"
         @delete-document="deleteNewDocument(index)"
       />
-      <div
-        class="relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface p-8 transition hover:border-primary hover:bg-primary-soft"
-        @click="openFilePicker"
-      >
-        <NIcon size="64" :component="DocumentAttachOutline" class="mb-2 text-fg-subtle" />
-        <div class="text-sm font-semibold text-fg-muted">{{ t('form.addDocument') }}</div>
-      </div>
     </div>
-  </div>
+
+    <button
+      type="button"
+      class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-[1.5px] border-dashed border-line-strong bg-surface-2 px-4 py-5 transition hover:border-primary hover:bg-primary-soft"
+      @click="openFilePicker"
+    >
+      <span
+        class="flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-primary"
+      >
+        <NIcon size="20" :component="CloudUploadOutline" />
+      </span>
+      <span class="text-sm font-semibold text-fg">{{ t('form.dropFiles') }}</span>
+      <span class="text-center text-xs text-fg-muted">{{ t('form.dropFilesHint') }}</span>
+    </button>
+  </section>
 </template>
 
 <style scoped>

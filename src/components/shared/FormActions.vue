@@ -27,15 +27,9 @@
 </script>
 
 <template>
-  <div class="flex justify-between w-full gap-3">
-    <div class="flex gap-3">
-      <n-button @click="emit('cancel')">
-        {{ t('common.cancel') }}
-      </n-button>
-      <n-button v-if="showReset" quaternary @click="emit('reset')">
-        {{ t('common.reset') }}
-      </n-button>
-      <n-button v-if="showDelete" type="error" secondary @click="emit('delete')">
+  <div class="flex w-full items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <n-button v-if="showDelete" quaternary type="error" @click="emit('delete')">
         <template #icon>
           <n-icon>
             <TrashOutline />
@@ -43,14 +37,22 @@
         </template>
         {{ t('dialogs.delete') }}
       </n-button>
+      <n-button v-if="showReset" quaternary @click="emit('reset')">
+        {{ t('common.reset') }}
+      </n-button>
     </div>
-    <n-button :disabled="!canSave" type="primary" @click="emit('save')">
-      <template #icon>
-        <n-icon>
-          <SaveOutline />
-        </n-icon>
-      </template>
-      {{ saveText }}
-    </n-button>
+    <div class="flex items-center gap-2.5">
+      <n-button @click="emit('cancel')">
+        {{ t('common.cancel') }}
+      </n-button>
+      <n-button :disabled="!canSave" type="primary" @click="emit('save')">
+        <template #icon>
+          <n-icon>
+            <SaveOutline />
+          </n-icon>
+        </template>
+        {{ saveText }}
+      </n-button>
+    </div>
   </div>
 </template>

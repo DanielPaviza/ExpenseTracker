@@ -64,6 +64,25 @@ export const lightThemeOverrides: GlobalThemeOverrides = {
   },
 }
 
+/** Inputs in dark mode get a darker well and a visible border (Naive UI draws none by default) */
+const DARK_FIELD = {
+  color: '#0f1729',
+  colorFocus: '#0f1729',
+  colorDisabled: '#141c2f',
+  border: '1px solid #4a5a80',
+  borderHover: '1px solid #6577a3',
+  borderFocus: '1px solid #4f8cff',
+  boxShadowFocus: '0 0 0 3px rgba(79, 140, 255, 0.25)',
+  placeholderColor: '#7d8aa3',
+}
+
+const DARK_SELECTION = {
+  ...DARK_FIELD,
+  colorActive: '#0f1729',
+  borderActive: '1px solid #4f8cff',
+  boxShadowActive: '0 0 0 3px rgba(79, 140, 255, 0.25)',
+}
+
 export const darkThemeOverrides: GlobalThemeOverrides = {
   ...shared,
   common: {
@@ -80,19 +99,61 @@ export const darkThemeOverrides: GlobalThemeOverrides = {
     warningColor: '#f59e0b',
     errorColor: '#f87171',
     errorColorHover: '#fca5a5',
-    textColorBase: '#e6ebf5',
-    textColor1: '#e6ebf5',
-    textColor2: '#c8d0de',
-    textColor3: '#9aa6ba',
-    bodyColor: '#0a0f1c',
-    cardColor: '#111827',
-    modalColor: '#151e30',
-    popoverColor: '#1c2740',
-    tableColor: '#111827',
-    inputColor: '#151e30',
-    borderColor: '#2a364d',
-    dividerColor: '#222d42',
+    textColorBase: '#e8edf6',
+    textColor1: '#e8edf6',
+    textColor2: '#ccd4e2',
+    textColor3: '#a9b4c7',
+    placeholderColor: '#7d8aa3',
+    bodyColor: '#0b1120',
+    cardColor: '#151d31',
+    modalColor: '#1a2439',
+    popoverColor: '#212c44',
+    tableColor: '#151d31',
+    inputColor: '#0f1729',
+    borderColor: '#3d4b69',
+    dividerColor: '#2c3852',
     hoverColor: 'rgba(79, 140, 255, 0.12)',
+    // Popovers, dropdowns, modals and drawers get an edge line, so they separate from the page
+    boxShadow2: '0 0 0 1px #3d4b69, 0 12px 32px -8px rgba(0, 0, 0, 0.65)',
+    boxShadow3: '0 0 0 1px #3d4b69, 0 24px 64px -12px rgba(0, 0, 0, 0.75)',
+  },
+  Button: {
+    ...shared.Button,
+    // Darker fill than the text primary, so white labels keep 4.5:1 contrast
+    colorPrimary: '#2f6fe8',
+    colorHoverPrimary: '#3b7bf0',
+    colorPressedPrimary: '#2563eb',
+    colorFocusPrimary: '#3b7bf0',
+    borderPrimary: '1px solid #2f6fe8',
+    borderHoverPrimary: '1px solid #3b7bf0',
+    borderPressedPrimary: '1px solid #2563eb',
+    borderFocusPrimary: '1px solid #3b7bf0',
+    textColorPrimary: '#ffffff',
+    textColorHoverPrimary: '#ffffff',
+    textColorPressedPrimary: '#ffffff',
+    textColorFocusPrimary: '#ffffff',
+    border: '1px solid #4a5a80',
+  },
+  Card: {
+    ...shared.Card,
+    borderColor: '#2c3852',
+  },
+  Input: DARK_FIELD,
+  InputNumber: { peers: { Input: DARK_FIELD } },
+  DatePicker: { peers: { Input: DARK_FIELD } },
+  Select: { peers: { InternalSelection: DARK_SELECTION } },
+  DataTable: {
+    thColor: '#1a2439',
+    tdColorHover: '#1a2439',
+    borderColor: '#2c3852',
+  },
+  Switch: {
+    railColor: '#3d4b69',
+  },
+  Radio: {
+    buttonColorActive: '#2f6fe8',
+    buttonBorderColorActive: '#2f6fe8',
+    buttonTextColorActive: '#ffffff',
   },
 }
 

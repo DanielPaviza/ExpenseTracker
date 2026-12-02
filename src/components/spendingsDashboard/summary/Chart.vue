@@ -62,10 +62,10 @@
   })
 
   const palette = computed(() => ({
-    text: isDark.value ? '#9aa6ba' : '#5b6678',
+    text: isDark.value ? '#a9b4c7' : '#5b6678',
     grid: isDark.value ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.06)',
-    surface: isDark.value ? '#111827' : '#ffffff',
-    tooltipBg: isDark.value ? '#1c2740' : '#0f172a',
+    surface: isDark.value ? '#151d31' : '#ffffff',
+    tooltipBg: isDark.value ? '#232e47' : '#0f172a',
   }))
 
   // Style datasets per chart type (rounded bars, smooth filled lines, separated donut arcs)

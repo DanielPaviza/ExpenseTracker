@@ -1,14 +1,15 @@
 <script setup lang="ts">
   import { useSpendingsStore } from '@stores/spendingsStore'
-  import { type FormInst, NDrawer, NDrawerContent, NForm, useMessage } from 'naive-ui'
+  import { BagHandleOutline } from '@vicons/ionicons5'
+  import { type FormInst, NDrawer, NDrawerContent, NForm, NIcon, useMessage } from 'naive-ui'
 
   import { computed, onMounted, ref } from 'vue'
   import { useI18n } from 'vue-i18n'
 
   import FormActions from '@/components/shared/FormActions.vue'
-  import FormAdditionalFields from '@/components/spendingForm/components/SpendingFormAdditionalFields.vue'
   import FormBasicFields from '@/components/spendingForm/components/SpendingFormBasicFields.vue'
   import FormDocuments from '@/components/spendingForm/components/SpendingFormDocuments.vue'
+  import FormSummary from '@/components/spendingForm/components/SpendingFormSummary.vue'
   import { useSpendingDialogAction } from '@/composables/spending/useSpendingDialogAction'
   import { useSpendingFormData } from '@/composables/spending/useSpendingFormData'
   import { useSpendingFormOptions } from '@/composables/spending/useSpendingFormOptions'
@@ -37,14 +38,8 @@
 
   const { formData, currentSpending, isEditMode } = useSpendingFormData()
   const { rules } = useSpendingFormValidation()
-  const {
-    categoryOptions,
-    subCategoryOptions,
-    payerOptions,
-    tableGroupOptions,
-    storeOptions,
-    tagOptions,
-  } = useSpendingFormOptions(computed(() => formData.value))
+  const { categoryOptions, subCategoryOptions, payerOptions, storeOptions, tagOptions } =
+    useSpendingFormOptions(computed(() => formData.value))
 
   const isOpen = ref(false)
   onMounted(() => (isOpen.value = true))
@@ -125,56 +120,63 @@
 
 <template>
   <n-drawer :show="isOpen" width="min(1240px, 94vw)" placement="right" @update:show="closeDrawer">
-    <n-drawer-content :title="drawerTitle" closable>
+    <n-drawer-content closable body-class="bg-sunken">
       <template #header>
-        <div class="text-xl font-semibold text-fg">
-          {{ drawerTitle }}
+        <div class="flex items-center gap-3.5">
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"
+          >
+            <n-icon size="20" :component="BagHandleOutline" />
+          </div>
+          <div class="flex min-w-0 flex-col gap-0.5">
+            <div class="text-xl font-semibold text-fg">{{ drawerTitle }}</div>
+            <div class="text-[13px] font-normal text-fg-muted">
+              <template v-if="currentSpending">
+                {{ t('form.edited') }}:
+                {{
+                  currentSpending.editedAt
+                    ? formatDateLocalized(currentSpending.editedAt, 'long')
+                    : t('common.never')
+                }}
+              </template>
+              <template v-else>{{ t('form.newPurchaseSubtitle') }}</template>
+            </div>
+          </div>
         </div>
       </template>
+
       <n-form
         ref="formRef"
         :model="formData"
         :rules="rules"
+        :show-feedback="false"
         label-placement="top"
         require-mark-placement="right-hanging"
       >
-        <div v-if="currentSpending" class="-mt-2 mb-4 flex justify-end text-xs text-fg-subtle">
-          {{ t('form.edited') }}:
-          <span class="ms-1 text-fg-muted">
-            {{
-              currentSpending.editedAt
-                ? formatDateLocalized(currentSpending.editedAt, 'long')
-                : t('common.never')
-            }}
-          </span>
-        </div>
-
-        <div class="flex flex-col gap-x-10 lg:flex-row">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
           <FormBasicFields
             v-model:form-data="formData"
             :category-options="categoryOptions"
             :sub-category-options="subCategoryOptions"
             :payer-options="payerOptions"
             :store-options="storeOptions"
-            :is-edit-mode="isEditMode"
-          />
-          <FormAdditionalFields
-            v-model:form-data="formData"
-            :table-group-options="tableGroupOptions"
             :tag-options="tagOptions"
           />
-        </div>
 
-        <FormDocuments
-          v-model:documents="formData.documents"
-          v-model:documents-to-upload="documentsToUpload"
-          v-model:documents-to-delete="documentsToDelete"
-        />
+          <aside class="flex w-full shrink-0 flex-col gap-4 lg:w-[360px]">
+            <FormSummary v-model:form-data="formData" />
+            <FormDocuments
+              v-model:documents="formData.documents"
+              v-model:documents-to-upload="documentsToUpload"
+              v-model:documents-to-delete="documentsToDelete"
+            />
+          </aside>
+        </div>
       </n-form>
 
       <template #footer>
         <FormActions
-          show-delete
+          :show-delete="isEditMode"
           :save-text="isEditMode ? t('form.saveChangesButton') : t('form.createPurchaseButton')"
           @save="handleSave"
           @delete="handleDelete"

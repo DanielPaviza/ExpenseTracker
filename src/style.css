@@ -16,6 +16,7 @@
   --surface: #ffffff;
   --surface-2: #f8fafd;
   --surface-3: #eef2f8;
+  --surface-sunken: #f6f8fc;
   --line: #e3e8f0;
   --line-strong: #cdd5e2;
 
@@ -42,16 +43,18 @@
 .dark {
   color-scheme: dark;
 
-  --bg: #0a0f1c;
-  --surface: #111827;
-  --surface-2: #151e30;
-  --surface-3: #1c2740;
-  --line: #222d42;
-  --line-strong: #33415a;
+  /* Layers get lighter as they rise: bg < sunken < surface < surface-2 (modals, drawers) */
+  --bg: #0b1120;
+  --surface: #151d31;
+  --surface-2: #1a2439;
+  --surface-3: #232e47;
+  --surface-sunken: #0f1628;
+  --line: #2c3852;
+  --line-strong: #3d4b69;
 
-  --fg: #e6ebf5;
-  --fg-muted: #9aa6ba;
-  --fg-subtle: #64708a;
+  --fg: #e8edf6;
+  --fg-muted: #a9b4c7;
+  --fg-subtle: #8390a8;
 
   --primary: #4f8cff;
   --primary-hover: #6d9fff;
@@ -65,8 +68,8 @@
   --warning: #f59e0b;
   --danger: #f87171;
 
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.02);
-  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 0 0 1px #3d4b69, 0 24px 64px -12px rgb(0 0 0 / 0.75);
 }
 
 @theme inline {
@@ -76,6 +79,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-sunken: var(--surface-sunken);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
@@ -158,6 +162,25 @@ td,
 .n-modal-mask {
   backdrop-filter: blur(4px);
   background-color: rgb(15 23 42 / 0.35) !important;
+}
+
+/* Dark mode: a deeper backdrop and an edge line so overlays stand out from the page */
+.dark .n-drawer-mask,
+.dark .n-modal-mask {
+  background-color: rgb(2 6 15 / 0.7) !important;
+}
+
+.dark .n-drawer.n-drawer--right-placement {
+  border-left: 1px solid var(--line-strong);
+}
+
+.dark .n-drawer.n-drawer--left-placement {
+  border-right: 1px solid var(--line-strong);
+}
+
+.dark .n-drawer .n-drawer-header,
+.dark .n-drawer .n-drawer-footer {
+  border-color: var(--line);
 }
 
 .n-drawer .n-drawer-header__main {
